@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 上游源仓库 Issues（Fvue233/Kaleidoscope_FishFeast）
+    url: https://github.com/Fvue233/Kaleidoscope_FishFeast/issues
+    about: 如确认问题属于上游模组通用缺陷而非本 Fork 维护改动，可前往上游仓库反馈。
