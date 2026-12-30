@@ -1,0 +1,29 @@
+{
+  "type": "kaleidoscope_fish_feast:frying",
+  "ingredients": [
+    {
+      "item": "minecraft:potato"
+    },
+    {
+      "item": "minecraft:potato"
+    },
+    {
+      "tag": "c:fish_meat"
+    },
+    {
+      "tag": "c:fish_meat"
+    },
+    {
+      "tag": "c:flours/wheat"
+    },
+    {
+      "item": "minecraft:egg"
+    }
+  ],
+  "oil_cost": 100,
+  "requires_container": true,
+  "result": {
+    "count": 1,
+    "id": "kaleidoscope_fish_feast:potato_fish_cakes"
+  }
+}
