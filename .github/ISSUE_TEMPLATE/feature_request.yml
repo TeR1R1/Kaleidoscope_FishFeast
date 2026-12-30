@@ -1,0 +1,50 @@
+name: 功能与配方建议
+description: 提出新功能、新料理配方、厨具机制或模组联动建议
+title: "[建议]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        欢迎为「森罗物语：鱼宴（Kaleidoscope Fish Feast）」提出新功能或新料理配方建议！请尽量清晰地描述设计思路与预期体验。
+
+  - type: dropdown
+    id: suggestion_type
+    attributes:
+      label: 建议类型
+      description: 请选择最符合您建议的分类。
+      options:
+        - 新鱼类料理与配方
+        - 厨具机制与交互（砧板 / 铁锅 / 汤锅 / 蒸锅 / 油炸锅）
+        - 模组联动（Kaleidoscope Cookery / Tide / JEI / Jade 等）
+        - 数值与平衡性调整
+        - 其他建议
+    validations:
+      required: true
+
+  - type: textarea
+    id: core_requirement
+    attributes:
+      label: 核心需求描述
+      description: 请详细描述您希望新增或改进的功能、食材、配方或机制。
+      placeholder: 例如：希望新增某种 Tide 鱼类的专属料理配方，或优化油炸锅的交互提示。
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected_experience
+    attributes:
+      label: 预期游戏体验
+      description: 请说明该改动在实际游玩中希望达到的效果与使用流程。
+      placeholder: 例如：玩家在获取对应鱼类后，可通过砧板处理并在蒸锅中烹饪，获得带有特色效果的可放置食物方块。
+    validations:
+      required: true
+
+  - type: textarea
+    id: related_mechanics
+    attributes:
+      label: 与现有烹饪方式或深海联动的关联说明（可选）
+      description: 如涉及现有食材处理（鱼头/鱼肉/鱼骨/鱼籽/鱼皮/鱼杂/鱼丸）、四类厨具（铁锅/汤锅/蒸锅/油炸锅）或深海联动内容，请补充关联细节。
+      placeholder: 例如：可复用现有砧板分切产物，并兼容 JEI 配方展示。
+    validations:
+      required: false

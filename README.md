@@ -35,6 +35,27 @@
 ./gradlew runData    # 重新生成 src/generated/resources 中的标签与配方
 ```
 
+## 问题反馈
+
+如在使用或开发过程中遇到 Bug、配方异常，或有新功能与新料理建议，欢迎在本仓库（`TeR1R1/Kaleidoscope_FishFeast`）的 **Issues** 页面点击「New Issue」，按场景选择对应的中文表单提交：
+
+- **Bug 报告**：反馈模组缺陷、显示异常、配方失效或游戏崩溃。
+- **功能与配方建议**：提出新料理配方、厨具机制、模组联动或平衡性建议。
+
+提交 Bug 报告时，请务必在表单中填写完整的运行环境与前置模组信息：
+
+- **模组版本**：当前使用的 Kaleidoscope Fish Feast 版本号
+- **游戏与加载器版本**：Minecraft 1.21.1 与 NeoForge 21.1.268+
+- **必需前置版本**：Kaleidoscope Cookery ≥ 1.7.0、Tide ≥ 2.1.0
+- **复现信息**：详细的复现步骤、预期行为与实际行为
+- **可选排查信息**：是否安装 JEI / Jade，以及相关崩溃报告（`crash-report`）或 `latest.log`
+
+**区分本 Fork 维护问题与上游模组问题：**
+
+- 本仓库（`TeR1R1/Kaleidoscope_FishFeast`）是基于上游仓库 [`Fvue233/Kaleidoscope_FishFeast`](https://github.com/Fvue233/Kaleidoscope_FishFeast) 的维护分支。
+- 与本 Fork 维护版本、新增修复、构建脚本或工作流相关的问题，请直接在本仓库提交 Issue。
+- 如确认问题同样存在于上游原版模组且属于上游通用功能或历史缺陷，可附带完整复现信息前往[上游仓库 Issues](https://github.com/Fvue233/Kaleidoscope_FishFeast/issues) 反馈。
+
 ## 许可
 
 代码与素材均为 All Rights Reserved，详见 [LICENSE.md](LICENSE.md)。

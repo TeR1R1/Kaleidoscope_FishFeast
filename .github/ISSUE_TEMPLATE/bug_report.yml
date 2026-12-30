@@ -1,0 +1,95 @@
+name: Bug 报告
+description: 报告模组缺陷、配方异常、显示问题或游戏崩溃
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！提交前请先搜索仓库中是否已有相同问题的 Issue，并确认已满足必需环境与前置模组版本要求（Minecraft 1.21.1、NeoForge 21.1.268+、Kaleidoscope Cookery ≥ 1.7.0、Tide ≥ 2.1.0）。
+
+  - type: input
+    id: mod_version
+    attributes:
+      label: 模组版本（Kaleidoscope Fish Feast）
+      description: 请填写当前使用的「森罗物语：鱼宴」模组版本号（例如 1.0.0-mc1.21.1-neoforge）。
+      placeholder: 1.0.0-mc1.21.1-neoforge
+    validations:
+      required: true
+
+  - type: input
+    id: mc_neoforge_version
+    attributes:
+      label: Minecraft 与 NeoForge 版本
+      description: 本模组要求 Minecraft 1.21.1 与 NeoForge 21.1.268+，请填写实际运行版本。
+      placeholder: Minecraft 1.21.1 / NeoForge 21.1.268
+    validations:
+      required: true
+
+  - type: input
+    id: cookery_version
+    attributes:
+      label: Kaleidoscope Cookery 版本
+      description: 必需前置模组，要求版本 ≥ 1.7.0。
+      placeholder: 例如 1.7.0
+    validations:
+      required: true
+
+  - type: input
+    id: tide_version
+    attributes:
+      label: Tide 版本
+      description: 必需前置模组，要求版本 ≥ 2.1.0。
+      placeholder: 例如 2.1.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction_steps
+    attributes:
+      label: 复现步骤
+      description: 请按顺序描述能够稳定复现该问题的具体操作步骤。
+      placeholder: |
+        1. 放置油炸锅在热源上并加入油脂
+        2. 放入指定鱼类食材
+        3. 观察到异常现象或崩溃
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected_behavior
+    attributes:
+      label: 预期行为
+      description: 请说明在正常情况下应当出现的结果。
+      placeholder: 例如：正常产出对应料理并消耗食材。
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual_behavior
+    attributes:
+      label: 实际行为
+      description: 请说明实际发生了什么问题（如配方无法合成、贴图缺失、物品丢失或游戏崩溃）。
+      placeholder: 例如：放入食材后无反应 / 游戏崩溃退出。
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: compat_mods
+    attributes:
+      label: 兼容模组安装情况（可选）
+      description: 如同时安装了以下推荐兼容模组，请勾选（有助于排查配方展示或 HUD 兼容问题）。
+      options:
+        - label: 已安装 JEI
+          required: false
+        - label: 已安装 Jade
+          required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 崩溃报告或日志（可选）
+      description: 如有游戏崩溃或报错，请粘贴完整的 crash-report 或 latest.log 相关片段，也可直接将日志文件拖拽至输入框上传。
+      render: text
+    validations:
+      required: false
