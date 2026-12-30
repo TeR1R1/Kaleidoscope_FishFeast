@@ -48,39 +48,45 @@ public class KSFFFryingRecipeBuilder {
     }
 
     /**
-     * 设置所需原料。
+     * 替换并设置单份原料（会清空此前已添加的全部原料）。
      *
      * @param ingredient 原料
      * @return 当前构建器实例
+     * @deprecated 该方法会清空已添加的原料列表，多原料配方请统一使用 {@link #addIngredient(Ingredient)}
      */
+    @Deprecated
     public KSFFFryingRecipeBuilder setIngredient(Ingredient ingredient) {
         this.ingredients.clear();
         return addIngredient(ingredient);
     }
 
     /**
-     * 以物品标签设置所需原料。
+     * 以物品标签替换并设置单份原料（会清空此前已添加的全部原料）。
      *
      * @param tag 物品标签
      * @return 当前构建器实例
+     * @deprecated 该方法会清空已添加的原料列表，多原料配方请统一使用 {@link #addIngredient(TagKey)}
      */
+    @Deprecated
     public KSFFFryingRecipeBuilder setIngredient(TagKey<net.minecraft.world.item.Item> tag) {
         return setIngredient(Ingredient.of(tag));
     }
 
     /**
-     * 以物品标识符设置所需原料。
+     * 以物品标识符替换并设置单份原料（会清空此前已添加的全部原料）。
      *
      * @param itemId 物品标识符
      * @return 当前构建器实例
+     * @deprecated 该方法会清空已添加的原料列表，多原料配方请统一使用 {@link #addIngredient(ResourceLocation)}
      */
+    @Deprecated
     public KSFFFryingRecipeBuilder setIngredient(ResourceLocation itemId) {
         return setIngredient(Ingredient.of(BuiltInRegistries.ITEM.get(itemId)));
     }
 
     /** 多原料配方每份调用一次，允许重复添加同一种原料。 */
     public KSFFFryingRecipeBuilder addIngredient(Ingredient ingredient) {
-        if (ingredient.isEmpty() || this.ingredients.size() >= KSFFFryingRecipe.MAX_INGREDIENTS) {
+        if (ingredient == null || ingredient.isEmpty() || this.ingredients.size() >= KSFFFryingRecipe.MAX_INGREDIENTS) {
             throw new IllegalArgumentException("油炸配方最多允许 9 份非空原料");
         }
         this.ingredients.add(ingredient);
@@ -195,12 +201,22 @@ public class KSFFFryingRecipeBuilder {
         return addExtraOutput(new ItemStack(BuiltInRegistries.ITEM.get(itemId)), chance);
     }
 
+    private void validate() {
+        if (this.ingredients.isEmpty()) {
+            throw new IllegalStateException("油炸配方至少需要 1 份原料");
+        }
+        if (this.result == null || this.result.isEmpty()) {
+            throw new IllegalStateException("油炸配方必须设置非空的产出物品");
+        }
+    }
+
     /**
      * 保存配方，使用基于产出物品路径自动生成的标识符。
      *
      * @param output 配方输出
      */
     public void save(RecipeOutput output) {
+        validate();
         ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(result.getItem());
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(KaleidoscopeFishFeast.MODID, "frying/" + itemId.getPath());
         save(output, id);
@@ -213,6 +229,7 @@ public class KSFFFryingRecipeBuilder {
      * @param id     配方标识符
      */
     public void save(RecipeOutput output, ResourceLocation id) {
+        validate();
         KSFFFryingRecipe recipe = new KSFFFryingRecipe(
                 ingredients, result, oilCost, duration, requiresContainer, container, extraOutputs);
         output.accept(id, recipe, null);
