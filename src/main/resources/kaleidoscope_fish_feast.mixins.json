@@ -4,12 +4,15 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "AnglingTableScreenMixin",
+    "ItemCombinerScreenMixin",
     "client.CreativeModeInventoryScreenInvoker",
     "client.CreativeSectionButtonsMixin"
   ],
   "mixins": [
+    "AbstractContainerMenuMixin",
     "AnglingTableBlockMixin",
     "AnglingTableMenuMixin",
+    "ItemCombinerMenuMixin",
     "TideFishingRodItemAccessor",
     "ChoppingBoardBlockMixin",
     "PlayerExhaustionMixin",
