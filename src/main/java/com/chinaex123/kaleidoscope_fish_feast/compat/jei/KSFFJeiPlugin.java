@@ -8,6 +8,7 @@ import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 @JeiPlugin
@@ -23,11 +24,16 @@ public class KSFFJeiPlugin implements IModPlugin {
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
         registration.addRecipes(KSFFFryingRecipeCategory.TYPE, KSFFFryingRecipeCategory.getRecipes());
+        registration.addIngredientInfo(
+                KSFFItems.FRYING_SKIMMER.get(),
+                Component.translatable("jei.kaleidoscope_fish_feast.frying_skimmer.info")
+        );
     }
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addRecipeCatalyst(KSFFItems.DEEP_FRYER.get(), KSFFFryingRecipeCategory.TYPE);
+        registration.addRecipeCatalyst(KSFFItems.FRYING_SKIMMER.get(), KSFFFryingRecipeCategory.TYPE);
     }
 
     @Override

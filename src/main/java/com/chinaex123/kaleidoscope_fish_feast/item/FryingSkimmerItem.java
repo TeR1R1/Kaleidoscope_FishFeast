@@ -1,9 +1,13 @@
 package com.chinaex123.kaleidoscope_fish_feast.item;
 
 import com.chinaex123.kaleidoscope_fish_feast.block.DeepFryerBlock;
+import com.chinaex123.kaleidoscope_fish_feast.blockentity.DeepFryerBlockEntity;
 import com.chinaex123.kaleidoscope_fish_feast.init.KSFFBlocks;
+import com.github.ysbbbbbb.kaleidoscopecookery.api.blockentity.IStockpot;
 import com.github.ysbbbbbb.kaleidoscopecookery.block.kitchen.StockpotBlock;
+import com.github.ysbbbbbb.kaleidoscopecookery.blockentity.kitchen.StockpotBlockEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -59,12 +63,25 @@ public class FryingSkimmerItem extends BlockItem implements IItemExtension, Equi
             return InteractionResult.PASS;
         }
 
+        if (!isEmptyStockpot(level, pos, state)) {
+            if (!level.isClientSide && player != null) {
+                player.displayClientMessage(Component.translatableWithFallback(
+                        "message.kaleidoscope_fish_feast.deep_fryer.stockpot_not_empty",
+                        "请先清空厨锅并取下锅盖后再组装油炸锅"), true);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+
         if (!level.isClientSide) {
+            ItemStack skimmerCopy = stack.copyWithCount(1);
             BlockState newState = KSFFBlocks.DEEP_FRYER.get().defaultBlockState()
                     .setValue(StockpotBlock.FACING, state.getValue(StockpotBlock.FACING))
                     .setValue(StockpotBlock.WATERLOGGED, state.getValue(StockpotBlock.WATERLOGGED));
 
             level.setBlock(pos, newState, Block.UPDATE_ALL);
+            if (level.getBlockEntity(pos) instanceof DeepFryerBlockEntity fryer) {
+                fryer.setSkimmerStack(skimmerCopy);
+            }
 
             level.playSound(null, pos, SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS, 0.8F, 1.0F);
 
@@ -74,6 +91,21 @@ public class FryingSkimmerItem extends BlockItem implements IItemExtension, Equi
         }
 
         return InteractionResult.SUCCESS;
+    }
+
+    private static boolean isEmptyStockpot(Level level, BlockPos pos, BlockState state) {
+        if (state.hasProperty(StockpotBlock.HAS_LID) && state.getValue(StockpotBlock.HAS_LID)) {
+            return false;
+        }
+        if (level.getBlockEntity(pos) instanceof StockpotBlockEntity stockpot) {
+            return !stockpot.hasLid()
+                    && stockpot.getLidItem().isEmpty()
+                    && stockpot.getStatus() == IStockpot.PUT_SOUP_BASE
+                    && stockpot.isEmpty()
+                    && stockpot.getResult().isEmpty()
+                    && stockpot.getTakeoutCount() <= 0;
+        }
+        return true;
     }
 
     @Override

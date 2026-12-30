@@ -37,7 +37,8 @@ public record KSFFFryingRecipe(
 ) implements Recipe<KSFFFryingRecipe.Input> {
 
     public static final int MAX_INGREDIENTS = 9;
-    public static final int CHECK_DELAY_TICKS = 40;
+    public static final int CHECK_DELAY_TICKS = 100;
+    public static final int PARTIAL_RECIPE_GRACE_TICKS = 160;
 
     public KSFFFryingRecipe {
         ingredients = List.copyOf(ingredients);
@@ -114,6 +115,43 @@ public record KSFFFryingRecipe(
 
     public int totalTicks() {
         return Math.max(CHECK_DELAY_TICKS, duration);
+    }
+
+    /** 判断当前原料是否为本配方的合法未完成子集，用于多原料投料防误烧缓冲。 */
+    public boolean isPartialMatch(Input input) {
+        int inputCount = input.size();
+        if (inputCount <= 0 || inputCount >= ingredients.size()) {
+            return false;
+        }
+        for (ItemStack stack : input.items()) {
+            if (stack.getCount() != 1 || !isValidIngredient(stack)) {
+                return false;
+            }
+        }
+        int[] matchedBy = new int[ingredients.size()];
+        java.util.Arrays.fill(matchedBy, -1);
+        for (int i = 0; i < inputCount; i++) {
+            boolean[] visited = new boolean[ingredients.size()];
+            if (!assignPartialMatch(i, input.items(), matchedBy, visited)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean assignPartialMatch(int itemIndex, List<ItemStack> stacks, int[] matchedBy, boolean[] visited) {
+        ItemStack stack = stacks.get(itemIndex);
+        for (int ingIndex = 0; ingIndex < ingredients.size(); ingIndex++) {
+            if (visited[ingIndex] || !ingredients.get(ingIndex).test(stack)) {
+                continue;
+            }
+            visited[ingIndex] = true;
+            if (matchedBy[ingIndex] == -1 || assignPartialMatch(matchedBy[ingIndex], stacks, matchedBy, visited)) {
+                matchedBy[ingIndex] = itemIndex;
+                return true;
+            }
+        }
+        return false;
     }
 
     /** 判断容器是否满足取出条件。 */

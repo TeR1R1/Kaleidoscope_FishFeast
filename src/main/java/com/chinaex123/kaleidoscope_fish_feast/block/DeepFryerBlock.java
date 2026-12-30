@@ -59,14 +59,28 @@ public class DeepFryerBlock extends StockpotBlock {
         if (!(level.getBlockEntity(pos) instanceof DeepFryerBlockEntity be)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        if (hand == InteractionHand.MAIN_HAND && stack.isEmpty() && player.getOffhandItem().is(ModItems.OIL.get())) {
-            return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+        if (hand == InteractionHand.MAIN_HAND) {
+            if (stack.isEmpty() && player.getOffhandItem().is(ModItems.OIL.get())) {
+                return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+            }
+            if (be.hasResult() && be.isResultRequiresContainer()
+                    && !stack.is(ModItems.OIL.get())
+                    && !be.matchesResultContainer(stack)
+                    && be.matchesResultContainer(player.getOffhandItem())) {
+                return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+            }
         }
         if (level.isClientSide) {
             return ItemInteractionResult.SUCCESS;
         }
         // 油脂只走加油分支。即使油已满或锅里有成品，也不能拿它投料或取餐。
         if (stack.is(ModItems.OIL.get())) {
+            if (!be.canAddOil(DeepFryerBlockEntity.OIL_PER_SERVING)) {
+                player.displayClientMessage(Component.translatableWithFallback(
+                        "message.kaleidoscope_fish_feast.deep_fryer.oil_full", "油量已满（%s/%s mB），无法继续加油",
+                        be.getOil(), DeepFryerBlockEntity.MAX_OIL), true);
+                return ItemInteractionResult.SUCCESS;
+            }
             if (be.addOil(DeepFryerBlockEntity.OIL_PER_SERVING) > 0) {
                 stack.consume(1, player);
             }
@@ -76,18 +90,43 @@ public class DeepFryerBlock extends StockpotBlock {
                         "message.kaleidoscope_fish_feast.deep_fryer.need_container", "请手持配方所需的容器取餐"), true);
             }
             return ItemInteractionResult.SUCCESS;
+        } else if (hand == InteractionHand.MAIN_HAND && stack.isEmpty() && player.isShiftKeyDown()
+                && be.getIngredientCount() > 0) {
+            ItemStack removed = be.removeLastIngredient();
+            if (!removed.isEmpty()) {
+                if (!player.addItem(removed)) {
+                    player.drop(removed, false);
+                }
+                player.displayClientMessage(Component.translatableWithFallback(
+                        "message.kaleidoscope_fish_feast.deep_fryer.ingredients", "锅中原料 %s/%s",
+                        be.getIngredientCount(), KSFFFryingRecipe.MAX_INGREDIENTS), true);
+            }
+            return ItemInteractionResult.SUCCESS;
         } else if (hand == InteractionHand.MAIN_HAND && !stack.isEmpty()) {
             if (be.addIngredient(stack)) {
                 stack.consume(1, player);
             }
-            player.displayClientMessage(Component.translatableWithFallback(
-                    "message.kaleidoscope_fish_feast.deep_fryer.ingredients", "锅中原料 %s/%s",
-                    be.getIngredientCount(), KSFFFryingRecipe.MAX_INGREDIENTS), true);
+            if (be.getOil() < be.getRequiredOil()) {
+                player.displayClientMessage(Component.translatableWithFallback(
+                        "message.kaleidoscope_fish_feast.deep_fryer.no_oil", "油量不足，本锅需要 %s mB", be.getRequiredOil()), true);
+            } else if (be.getOil() <= 0) {
+                player.displayClientMessage(Component.translatableWithFallback(
+                        "message.kaleidoscope_fish_feast.deep_fryer.ingredients_no_oil",
+                        "锅中原料 %s/%s（锅内无油，加油后开始油炸）",
+                        be.getIngredientCount(), KSFFFryingRecipe.MAX_INGREDIENTS), true);
+            } else {
+                player.displayClientMessage(Component.translatableWithFallback(
+                        "message.kaleidoscope_fish_feast.deep_fryer.ingredients", "锅中原料 %s/%s",
+                        be.getIngredientCount(), KSFFFryingRecipe.MAX_INGREDIENTS), true);
+            }
             return ItemInteractionResult.SUCCESS;
         }
         if (be.getOil() < be.getRequiredOil()) {
             player.displayClientMessage(Component.translatableWithFallback(
                     "message.kaleidoscope_fish_feast.deep_fryer.no_oil", "油量不足，本锅需要 %s mB", be.getRequiredOil()), true);
+        } else if (be.getOil() <= 0) {
+            player.displayClientMessage(Component.translatableWithFallback(
+                    "message.kaleidoscope_fish_feast.deep_fryer.empty_oil", "油炸锅内无油，请先加入食用油"), true);
         } else {
             player.displayClientMessage(Component.translatableWithFallback(
                     "message.kaleidoscope_fish_feast.deep_fryer.oil", "油量 %s/%s mB",
@@ -97,37 +136,38 @@ public class DeepFryerBlock extends StockpotBlock {
     }
 
     @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!state.is(newState.getBlock()) && !level.isClientSide
+                && level.getBlockEntity(pos) instanceof DeepFryerBlockEntity fryer) {
+            fryer.dropContentsOnRemove(level, pos);
+            level.updateNeighbourForOutputSignal(pos, this);
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
+    @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context,
                                 List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("tooltip.kaleidoscope_fish_feast.deep_fryer")
                 .withStyle(ChatFormatting.GRAY));
     }
 
+    /**
+     * 油炸锅的拆解掉落由 getDrops（归还厨锅与原漏网）与 onRemove（弹出锅内物品与整份残油）共同接管，
+     * 不再使用 loot_table/blocks/deep_fryer.json。
+     */
     @Override
     public List<ItemStack> getDrops(BlockState state, LootParams.Builder lootParamsBuilder) {
         List<ItemStack> drops = new ArrayList<>();
 
-        // 油炸锅本身不再掉落，改为归还厨锅 + 漏勺
+        // 油炸锅本身不再掉落，改为归还厨锅 + 组装时使用的原漏网（兼容旧存档回退默认漏网）
         drops.add(new ItemStack(ModBlocks.STOCKPOT.get().asItem()));
-        drops.add(new ItemStack(KSFFItems.FRYING_SKIMMER.get()));
 
         BlockEntity be = lootParamsBuilder.getOptionalParameter(LootContextParams.BLOCK_ENTITY);
-        if (be instanceof DeepFryerBlockEntity fryer) {
-            // 容器内的物品
-            for (int i = 0; i < fryer.getContainerSize(); i++) {
-                ItemStack stack = fryer.getItem(i);
-                if (!stack.isEmpty()) {
-                    drops.add(stack.copy());
-                }
-            }
-            // 待掉落物（成品/残留）
-            drops.addAll(fryer.getPendingDrops());
-            // 剩余油量换算成油桶
-            int servings = (fryer.getOil() + DeepFryerBlockEntity.OIL_PER_SERVING - 1)
-                    / DeepFryerBlockEntity.OIL_PER_SERVING;
-            if (servings > 0) {
-                drops.add(new ItemStack(ModItems.OIL.get(), servings));
-            }
+        if (be instanceof DeepFryerBlockEntity fryer && !fryer.getSkimmerStack().isEmpty()) {
+            drops.add(fryer.getSkimmerStack().copy());
+        } else {
+            drops.add(new ItemStack(KSFFItems.FRYING_SKIMMER.get()));
         }
         return drops;
     }
